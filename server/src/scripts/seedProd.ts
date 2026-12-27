@@ -4,10 +4,17 @@ import mongoose from 'mongoose';
 import User from '../models/User';
 import Lead from '../models/Lead';
 import { UserRole, LeadStatus, LeadSource } from '../types';
+import { demoSeedingAllowed } from '../utils/demoSeed';
 
 const MONGO_URI = process.env.MONGO_URI!;
 
 const run = async () => {
+  // Despite the name this must never run against a real production DB by
+  // default: it wipes users/leads and recreates known-password demo
+  // accounts. Requires SEED_DEMO_ACCOUNTS=true, plus
+  // SEED_DEMO_IN_PRODUCTION=true when NODE_ENV=production.
+  if (!demoSeedingAllowed()) return;
+  if (!MONGO_URI) throw new Error('MONGO_URI environment variable is not defined');
   await mongoose.connect(MONGO_URI);
   console.log('Connected to DB');
   await User.deleteMany({});
@@ -22,10 +29,7 @@ const run = async () => {
     { name: 'Nikola Tesla', email: 'nikola@currents.io', status: LeadStatus.NEW, source: LeadSource.WEBSITE, createdBy: admin._id },
     { name: 'Grace Hopper', email: 'grace@compiler.edu', status: LeadStatus.QUALIFIED, source: LeadSource.WEBSITE, createdBy: sales2._id },
   ]);
-  console.log('✅ Seeded!');
-  console.log('admin@smartleads.com / Password123');
-  console.log('sales@smartleads.com / Password123');
-  console.log('marcus@smartleads.com / Password123');
+  console.log('✅ Seeded demo accounts (passwords are not printed; see seed source, throwaway DBs only).');
   await mongoose.disconnect();
 };
 
