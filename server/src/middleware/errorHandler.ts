@@ -45,6 +45,11 @@ const errorHandler = (
     console.error('🔥 Error:', err);
   }
 
+  // Don't leak internal error details to clients in production.
+  if (statusCode >= 500 && process.env.NODE_ENV === 'production') {
+    message = 'Internal Server Error';
+  }
+
   res.status(statusCode).json({
     success: false,
     message,
