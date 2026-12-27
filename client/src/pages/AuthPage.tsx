@@ -4,6 +4,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui';
 
+// Quick demo autofill and the localStorage API override exist only in
+// explicit public-demo builds (VITE_PUBLIC_DEMO=true). In default builds
+// this folds to false and the demo credentials are dead-code-eliminated.
+const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true';
+
 const particleSeeds = Array.from({ length: 20 }, () => ({
   left: Math.random() * 100,
   top: Math.random() * 100,
@@ -37,7 +42,7 @@ export const AuthPage = () => {
   const [showPass, setShowPass] = useState(false);
   const [showApiConfig, setShowApiConfig] = useState(false);
   const [apiUrl, setApiUrl] = useState(
-    localStorage.getItem('VITE_API_URL') || import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://smart-leads-api-50yq.onrender.com/api' : 'http://localhost:5001/api')
+    (PUBLIC_DEMO ? localStorage.getItem('VITE_API_URL') : null) || import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://smart-leads-api-50yq.onrender.com/api' : 'http://localhost:5001/api')
   );
 
   const { login, register } = useAuth();
@@ -61,7 +66,7 @@ export const AuthPage = () => {
       const isNetErr = errMsg.toLowerCase().includes('network') || 
                        errMsg.toLowerCase().includes('cors') || 
                        errMsg.toLowerCase().includes('failed to fetch');
-      if (isNetErr) {
+      if (isNetErr && PUBLIC_DEMO) {
         setShowApiConfig(true);
       }
     } finally {
@@ -87,6 +92,7 @@ export const AuthPage = () => {
 
           {/* Header */}
           <div className="p-6 border-b border-primary-container/10 text-center relative">
+            {PUBLIC_DEMO && (
             <button
               type="button"
               onClick={() => setShowApiConfig((p) => !p)}
@@ -95,6 +101,7 @@ export const AuthPage = () => {
             >
               <span className="material-symbols-outlined text-sm">settings</span>
             </button>
+            )}
             <motion.div
               className="flex items-center justify-center gap-3 mb-3"
               initial={{ opacity: 0, y: -10 }}
@@ -160,7 +167,6 @@ export const AuthPage = () => {
                       <span className="material-symbols-outlined text-on-surface-variant absolute left-3 text-sm">badge</span>
                       <select value={form.role} onChange={set('role')} className="w-full bg-transparent border-none text-on-surface font-hanken text-sm focus:ring-0 pl-10 py-2.5 appearance-none">
                         <option value="Sales User" className="bg-surface-container">Sales User</option>
-                        <option value="Admin" className="bg-surface-container">Admin</option>
                       </select>
                     </div>
                   </div>
@@ -176,7 +182,7 @@ export const AuthPage = () => {
                     <div className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-sm">error</span>
                       <span className="flex-1">{error}</span>
-                      {!showApiConfig && (
+                      {PUBLIC_DEMO && !showApiConfig && (
                         <button
                           type="button"
                           onClick={() => setShowApiConfig(true)}
@@ -190,7 +196,7 @@ export const AuthPage = () => {
                 )}
 
                 {/* API Config Panel */}
-                {showApiConfig && (
+                {PUBLIC_DEMO && showApiConfig && (
                   <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -244,7 +250,7 @@ export const AuthPage = () => {
           </form>
 
           {/* Demo Credentials Auto-Fill */}
-          {isLogin && (
+          {isLogin && PUBLIC_DEMO && (
             <div className="px-6 pb-4">
               <div className="flex gap-2 justify-center">
                 <button
