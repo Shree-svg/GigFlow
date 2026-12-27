@@ -48,12 +48,22 @@ Click **Advanced** and add the following Environment Variable:
 
 ---
 
-## 3. Database Seeding (Optional)
+## 3. Database Seeding (Optional, demo only)
 
-If you want to seed the database with initial admin and sales accounts, you can run the seed script locally after configuring your `.env` file in the `server` directory:
+Seeding is **off by default**: the seed script wipes the user/lead
+collections and creates demo accounts (including an admin) with passwords
+known to anyone who can read the seed source. Only run it against a
+throwaway/demo database, with explicit opt-in:
+
 ```bash
 cd server
 npm run build
 # Ensure MONGO_URI is set in server/.env
-node dist/seed.js
+SEED_DEMO_ACCOUNTS=true node dist/seed.js
 ```
+
+When `NODE_ENV=production`, seeding is skipped unless
+`SEED_DEMO_IN_PRODUCTION=true` is also set. Never seed a database that
+holds real data. The client's demo autofill and API-URL override only
+exist in builds made with `VITE_PUBLIC_DEMO=true` (default off); do not
+set it for a real deployment.
