@@ -148,16 +148,26 @@ docker-compose up --build
 
 ---
 
-## 🔑 Default Test Accounts & Access Codes
+## 🔑 Demo Accounts (opt-in only)
 
-To bypass manual database configuration, the system seeds dedicated test credentials for review:
+No demo accounts are created by default, and no credentials are published
+here. The seed scripts wipe the user/lead collections and create demo
+accounts (including an admin) with passwords known to anyone who can read
+the seed source, so they only run on explicit opt-in against a throwaway
+database:
 
-* **👑 Enterprise Administrator**:
-  * **Email**: `admin@smartleads.com`
-  * **Password**: `Password123`
-* **💼 Local Sales Rep**:
-  * **Email**: `sales@smartleads.com`
-  * **Password**: `Password123`
+```bash
+cd server
+SEED_DEMO_ACCOUNTS=true node dist/seed.js
+```
+
+In production (`NODE_ENV=production`) seeding is skipped unless
+`SEED_DEMO_IN_PRODUCTION=true` is also set — only do that for a public,
+throwaway demo with no real data. The client's one-click demo autofill
+likewise only exists in builds made with `VITE_PUBLIC_DEMO=true`
+(default off). For a real deployment, register normally (public
+registration always creates a Sales User) and promote an admin directly
+in the database.
 
 ---
 

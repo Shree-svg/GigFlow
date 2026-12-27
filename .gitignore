@@ -32,3 +32,13 @@ npm-debug.log*
 
 # Docker
 .dockerignore
+
+# All env files except the example template
+.env*
+*/.env*
+!.env.example
+!*/.env.example
+
+# Stray env copies (a real one was committed in GigFlow history, May 2026)
+env
+*/env
