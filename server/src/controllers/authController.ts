@@ -7,11 +7,10 @@ import { UserRole } from '../types';
 // ─── Register ─────────────────────────────────────────────────────────────────
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
-  const { name, email, password, role } = req.body as {
+  const { name, email, password } = req.body as {
     name: string;
     email: string;
     password: string;
-    role?: UserRole;
   };
 
   // Check if user already exists
@@ -26,7 +25,9 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
     name,
     email,
     password,
-    role: role ?? UserRole.SALES,
+    // Never trust a client-supplied role: public registration is always Sales.
+    // Admin accounts are created only via seed/admin tooling.
+    role: UserRole.SALES,
   });
 
   const token = generateToken(user._id.toString(), user.role);

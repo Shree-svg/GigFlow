@@ -35,8 +35,10 @@ const buildFilterQuery = (
   if (params.status) filter.status = params.status as LeadStatus;
   if (params.source) filter.source = params.source as LeadSource;
 
-  if (params.search) {
-    const regex = params.search.trim();
+  if (typeof params.search === 'string' && params.search.trim()) {
+    // Escape user input: it is a literal search term, not a regex
+    // (prevents regex injection / ReDoS via crafted patterns).
+    const regex = params.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     filter.$or = [
       { name: { $regex: regex, $options: 'i' } },
       { email: { $regex: regex, $options: 'i' } },
@@ -127,7 +129,14 @@ export const createLead = asyncHandler(async (req: AuthRequest, res: Response) =
 
 export const updateLead = asyncHandler(async (req: AuthRequest, res: Response) => {
   const user = req.user!;
-  const updates = req.body as ILeadUpdate;
+  // Whitelist updatable fields: never mass-assign req.body (it could
+  // reassign createdBy or overwrite other document fields).
+  const body = req.body as ILeadUpdate;
+  const updates: ILeadUpdate = {};
+  if (body.name !== undefined) updates.name = body.name;
+  if (body.email !== undefined) updates.email = body.email;
+  if (body.status !== undefined) updates.status = body.status;
+  if (body.source !== undefined) updates.source = body.source;
 
   const lead = await Lead.findById(req.params.id);
 
@@ -185,15 +194,21 @@ export const exportLeadsCSV = asyncHandler(async (req: AuthRequest, res: Respons
 
   // Build CSV
   const headers = ['Name', 'Email', 'Status', 'Source', 'Created By', 'Created At'];
+  // Quote-escape cells and neutralise spreadsheet formula injection
+  // (cells starting with =, +, -, @ or tab/CR).
+  const cell = (value: string): string => {
+    const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
   const rows = leads.map((lead) => {
     const createdBy = lead.createdBy as unknown as { name: string; email: string };
     return [
-      `"${lead.name}"`,
-      `"${lead.email}"`,
-      `"${lead.status}"`,
-      `"${lead.source}"`,
-      `"${createdBy?.name ?? 'Unknown'}"`,
-      `"${new Date(lead.createdAt).toISOString()}"`,
+      cell(lead.name),
+      cell(lead.email),
+      cell(lead.status),
+      cell(lead.source),
+      cell(createdBy?.name ?? 'Unknown'),
+      cell(new Date(lead.createdAt).toISOString()),
     ].join(',');
   });
 
