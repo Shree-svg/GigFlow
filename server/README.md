@@ -101,8 +101,8 @@ Content-Type: application/json
 {
   "name": "John Doe",
   "email": "john@example.com",
-  "password": "secret123",
-  "role": "Admin" | "Sales User"   // optional, defaults to "Sales User"
+  "password": "<your-password>",
+  // Public registration always creates a Sales User; any "role" in the body is ignored
 }
 ```
 
@@ -127,7 +127,7 @@ Content-Type: application/json
 
 {
   "email": "john@example.com",
-  "password": "secret123"
+  "password": "<your-password>"
 }
 ```
 
