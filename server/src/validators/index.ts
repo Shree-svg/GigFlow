@@ -1,5 +1,5 @@
 import { body, query, param } from 'express-validator';
-import { LeadStatus, LeadSource, UserRole } from '../types';
+import { LeadStatus, LeadSource } from '../types';
 
 // ─── Auth Validators ──────────────────────────────────────────────────────────
 
@@ -17,12 +17,7 @@ export const registerValidator = [
 
   body('password')
     .notEmpty().withMessage('Password is required')
-    .isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
-
-  body('role')
-    .optional()
-    .isIn(Object.values(UserRole))
-    .withMessage('Invalid role'),
+    .isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
 ];
 
 export const loginValidator = [
@@ -110,4 +105,9 @@ export const leadsQueryValidator = [
     .optional()
     .isIn(['latest', 'oldest'])
     .withMessage('Sort must be latest or oldest'),
+
+  query('search')
+    .optional()
+    .isString().withMessage('Search must be a string')
+    .isLength({ max: 100 }).withMessage('Search is too long'),
 ];
