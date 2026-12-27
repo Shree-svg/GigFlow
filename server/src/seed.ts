@@ -4,11 +4,15 @@ import connectDB from './config/db';
 import User from './models/User';
 import Lead from './models/Lead';
 import { UserRole, LeadStatus, LeadSource } from './types';
+import { demoSeedingAllowed } from './utils/demoSeed';
 
 // Load env vars
 dotenv.config();
 
 const seedData = async () => {
+  // Gate before connecting/wiping: leads belong to the demo users, so
+  // without demo accounts there is nothing sensible to seed.
+  if (!demoSeedingAllowed()) return;
   try {
     // Connect to DB
     await connectDB();
